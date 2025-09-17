@@ -1,0 +1,75 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Flowbite (après Tailwind) */
+@import "tailwindcss";
+@import "flowbite";
+
+/* Police gourmande pour le menu */
+.font-fredoka {
+  font-family: 'Fredoka', system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif;
+}
+
+/* Masque: trou rond en haut à gauche (style palette) */
+.mask-palette-hole {
+  -webkit-mask-image: radial-gradient(circle at 2.2rem 2.2rem, transparent 0 1.6rem, #000 1.62rem);
+  mask-image: radial-gradient(circle at 2.2rem 2.2rem, transparent 0 1.6rem, #000 1.62rem);
+}
+
+/* Effet bois pour les cadres */
+.wood-texture {
+  background-color: #5c3b1f; /* miel foncé de base */
+  background-image:
+    repeating-linear-gradient(90deg, rgba(255, 210, 130, 0.10) 0 2px, transparent 2px 7px),
+    repeating-linear-gradient(0deg, rgba(255, 200, 110, 0.06) 0 3px, transparent 3px 10px),
+    radial-gradient(140px 90px at 22% 28%, rgba(255, 205, 120, 0.15), transparent 60%),
+    radial-gradient(180px 120px at 72% 62%, rgba(230, 170, 90, 0.12), transparent 60%);
+  background-blend-mode: overlay, overlay, normal, normal;
+}
+
+/* Taches (peinture/chocolat) discrètes en fond */
+.sweets-splats {
+  position: relative;
+  background-image:
+    radial-gradient(12px 9px at 12% 18%, rgba(167, 73, 52, 0.25), transparent 60%),
+    radial-gradient(10px 8px at 86% 24%, rgba(107, 45, 34, 0.25), transparent 60%),
+    radial-gradient(14px 11px at 25% 78%, rgba(184, 88, 66, 0.22), transparent 60%),
+    radial-gradient(9px 7px at 70% 80%, rgba(255, 193, 112, 0.18), transparent 60%),
+    radial-gradient(11px 8px at 45% 40%, rgba(167, 73, 52, 0.18), transparent 60%);
+}
+
+/* Gouttes décoratives autour d'un bouton au survol */
+.btn-gouttes {
+  position: relative;
+  overflow: visible;
+}
+.btn-gouttes::before,
+.btn-gouttes::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 200ms ease, transform 250ms ease;
+}
+.btn-gouttes::before {
+  width: 28px; height: 28px;
+  left: -14px; top: -10px;
+  background:
+    radial-gradient(10px 8px at 40% 40%, rgba(167,73,52,0.35), transparent 60%),
+    radial-gradient(6px 5px at 70% 70%, rgba(255,193,112,0.30), transparent 60%);
+  transform: translateY(4px) scale(0.9);
+}
+.btn-gouttes::after {
+  width: 22px; height: 22px;
+  right: -12px; bottom: -10px;
+  background:
+    radial-gradient(8px 7px at 35% 35%, rgba(184,88,66,0.35), transparent 60%),
+    radial-gradient(5px 4px at 65% 65%, rgba(255,193,112,0.28), transparent 60%);
+  transform: translateY(-4px) scale(0.9);
+}
+.btn-gouttes:hover::before,
+.btn-gouttes:hover::after {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}

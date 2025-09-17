@@ -1,0 +1,24 @@
+/* Arrière-plan page Présentation: fond3 en pseudo-élément */
+.presentation-bg {
+  position: relative;
+}
+.presentation-bg::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: url('/fond3.jpeg');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+/* Texture bois claire, alternative à .wood-texture */
+/* .wood-texture-light {
+  background-image:
+    url('/fond4.jpeg');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+} */
+
