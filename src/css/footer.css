@@ -1,0 +1,103 @@
+/* Footer avec thème pâtisserie */
+.footer-bg {
+  background: 
+    linear-gradient(135deg, #2d120a 0%, #472017 50%, #6b2d22 100%),
+    radial-gradient(ellipse at top, rgba(255,215,0,0.1) 0%, transparent 70%);
+  position: relative;
+}
+
+.footer-bg::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: 
+    radial-gradient(circle at 20% 20%, rgba(255,215,0,0.05) 0%, transparent 50%),
+    radial-gradient(circle at 80% 80%, rgba(255,140,0,0.05) 0%, transparent 50%);
+  pointer-events: none;
+}
+
+.footer-shine {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #FFD700, #FFA500, #FFD700, transparent);
+  animation: footerShine 3s ease-in-out infinite;
+}
+
+.footer-link {
+  color: #fbbf24;
+  text-decoration: none;
+  transition: all 0.3s ease;
+  position: relative;
+}
+
+.footer-link:hover {
+  color: #f59e0b;
+  text-shadow: 0 0 8px rgba(251, 191, 36, 0.5);
+}
+
+.footer-link::after {
+  content: "";
+  position: absolute;
+  bottom: -2px;
+  left: 0;
+  width: 0;
+  height: 1px;
+  background: linear-gradient(90deg, #FFD700, #FFA500);
+  transition: width 0.3s ease;
+}
+
+.footer-link:hover::after {
+  width: 100%;
+}
+
+.social-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  background: rgba(255, 215, 0, 0.1);
+  border: 1px solid rgba(255, 215, 0, 0.3);
+  border-radius: 50%;
+  color: #fbbf24;
+  transition: all 0.3s ease;
+  backdrop-filter: blur(10px);
+}
+
+.social-link:hover {
+  background: rgba(255, 215, 0, 0.2);
+  border-color: #FFD700;
+  color: #FFD700;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(255, 215, 0, 0.3);
+}
+
+@keyframes footerShine {
+  0%, 100% { 
+    opacity: 0.3; 
+    transform: translateX(-100%); 
+  }
+  50% { 
+    opacity: 1; 
+    transform: translateX(100%); 
+  }
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .footer-bg {
+    padding: 2rem 0;
+  }
+  
+  .social-link {
+    width: 36px;
+    height: 36px;
+  }
+}
+

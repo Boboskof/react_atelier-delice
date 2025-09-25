@@ -26,7 +26,22 @@ export default function Login({ triggerClassName = "btn-login-open", triggerCont
             if (res?.data?.user?.role) {
                 localStorage.setItem('role', res.data.user.role)
             }
-            navigate('/')
+            try {
+                // Notifier l'app qu'on vient de se connecter (même onglet)
+                window.dispatchEvent(new Event('auth-changed'))
+            } catch {}
+            // Laisser le message visible un court instant, puis fermer et rafraîchir l'accueil
+            setTimeout(() => {
+                if (setControlledOpen) setControlledOpen(false); else setOpen(false);
+                // Force reload sur l'accueil pour recharger l'état de la page
+                if (window.location.pathname === '/') {
+                  window.location.reload();
+                } else {
+                  navigate('/');
+                  // Assure un rechargement complet après navigation
+                  setTimeout(() => { try { window.location.reload(); } catch {} }, 50);
+                }
+            }, 700);
         })
         .catch(err => {
             setStatus("Erreur lors de l’envoi ❌")

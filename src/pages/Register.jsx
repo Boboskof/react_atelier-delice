@@ -7,7 +7,7 @@ export default function Register() {
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
 
-  const signupPath = import.meta.env.VITE_SIGNUP_PATH || '/user/new'
+  const signupPath = import.meta.env.VITE_SIGNUP_PATH || '/user/register'
 
   function handleChange(e) {
     const { name, value, type, checked } = e.target
@@ -44,6 +44,8 @@ export default function Register() {
       await httpClient.post(signupPath, payload)
       setSuccess('Compte créé avec succès. Vous pouvez vous connecter.')
       setForm({ prenom: '', nom: '', email: '', password: '', confirm: '', adresse: '', telephone: '', cgu: false })
+      // Ouvrir le modal de connexion après 2s
+      try { setTimeout(() => { window.dispatchEvent(new Event('open-login')) }, 2000) } catch {}
     } catch (err) {
       const msg = err?.response?.data?.message || "Une erreur est survenue lors de l’inscription."
       setError(msg)
@@ -53,19 +55,9 @@ export default function Register() {
   }
 
   return (
-    <div className="relative min-h-screen bg-gradient-to-br from-[#472017] to-[#2a140f] text-white">
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 opacity-60"
-        style={{
-          backgroundImage:
-            "radial-gradient(80px 60px at 20% 15%, rgba(255,180,120,0.06), transparent 60%)," +
-            "radial-gradient(100px 80px at 80% 35%, rgba(255,210,150,0.05), transparent 60%)," +
-            "radial-gradient(120px 90px at 30% 80%, rgba(255,140,120,0.05), transparent 60%)",
-        }}
-      />
+    <div className="min-h-screen text-white bg-gradient-to-r from-amber-900 via-amber-200 to-amber-900">
       <div className="relative max-w-xl mx-auto px-4 py-10">
-        <div className="bg-[#7a3326]/40 wood-texture sweets-splats border border-amber-500/20 rounded-2xl p-6 shadow-2xl shadow-black/30">
+        <div className="bg-[#814133]/30 backdrop-blur-sm rounded-2xl border border-amber-500/20 shadow-2xl shadow-black/30 p-6 md:p-10">
           <h1 className="font-fredoka text-3xl text-amber-100 mb-6 text-center">Créer un compte</h1>
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

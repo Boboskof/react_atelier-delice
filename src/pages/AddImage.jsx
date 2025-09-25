@@ -35,12 +35,8 @@ export default function AddImage() {
 
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#472017] to-[#2a140f] text-white">
+    <div className="min-h-screen text-white bg-gradient-to-r from-amber-900 via-amber-200 to-amber-900">
       <div className="max-w-screen-md mx-auto px-4 py-10">
-        <div className="mb-8">
-          <h1 className="font-fredoka text-3xl font-bold text-amber-100">Ajouter une image</h1>
-          <p className="text-amber-200/80 mt-1">Renseigne une description et choisis un fichier.</p>
-        </div>
 
         {error && (
           <div className="bg-red-900/20 border border-red-500/30 rounded-lg p-4 mb-6">
@@ -48,7 +44,11 @@ export default function AddImage() {
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="bg-[#7a3326]/40 wood-texture sweets-splats rounded-xl border border-amber-500/20 p-6 shadow-xl shadow-black/20">
+        <form onSubmit={handleSubmit} className="bg-[#814133]/30 backdrop-blur-sm rounded-2xl border border-amber-500/20 p-6 md:p-10 shadow-2xl shadow-black/30">
+          <div className="text-center mb-6">
+            <h1 className="font-fredoka text-3xl md:text-4xl font-semibold text-amber-900">Ajouter une image</h1>
+            <p className="text-amber-200/80 mt-1">Renseigne une description et choisis un fichier.</p>
+          </div>
           <div className="mb-5">
             <label htmlFor="alt" className="block mb-2 text-sm font-medium text-amber-200">Descriptif</label>
             <input

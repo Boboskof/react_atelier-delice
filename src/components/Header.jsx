@@ -1,15 +1,121 @@
 // ...existing code...
-import { useEffect, useState } from 'react'
+// En-tête principal du site: navigation, menus rapides, compte utilisateur, et animations décoratives
+import { useEffect, useState, useMemo } from 'react'
 import '../css/header.css'
 import Login from '../pages/Login.jsx'
 
 export default function Header() {
+  // États d'UI et d'authentification
   const [isLoggedIn, setIsLoggedIn] = useState(false)
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false)
   const [isLoginOpen, setIsLoginOpen] = useState(false)
-  const [isAddMenuOpen, setIsAddMenuOpen] = useState(false)
+  const [isEmployeeMenuOpen, setIsEmployeeMenuOpen] = useState(false)
+  const [isProductMenuOpen, setIsProductMenuOpen] = useState(false)
   const [role, setRole] = useState('')
+  const storedPoste = (() => { try { return localStorage.getItem('poste') || '' } catch { return '' } })()
+  const userObj = (() => { try { return JSON.parse(localStorage.getItem('user')) || null } catch { return null } })()
+  // Déduction des droits rapides via le poste
+  const rawPoste = storedPoste || (userObj && typeof userObj.poste === 'string' ? userObj.poste : '')
+  const norm = (s) => (s || '').toLowerCase().normalize('NFD').replace(/\p{Diacritic}+/gu, '')
+  const p = norm(rawPoste)
+  const isChefOrSecond = p === 'chef patissier' || p === 'second patissier'
+  // Génère la liste (mémoïsée) des éléments d'animation chocolat
+  const chocolateSplashes = useMemo(() => {
+    try {
+      const elements = []
+      
+      // Splashs principaux - gros éclaboussures
+      for (let i = 0; i < 6; i++) {
+        const centerX = 20 + Math.random() * 60
+        const centerY = 30 + Math.random() * 40
+        const splashCount = 8 + Math.floor(Math.random() * 12)
+        
+        for (let j = 0; j < splashCount; j++) {
+          const angle = (j / splashCount) * Math.PI * 2 + Math.random() * 0.5
+          const distance = 15 + Math.random() * 35
+          const x = centerX + Math.cos(angle) * distance
+          const y = centerY + Math.sin(angle) * distance
+          
+          elements.push({
+            key: `splash-${i}-${j}`,
+            type: 'splash',
+            x: Math.max(0, Math.min(100, x)),
+            y: Math.max(0, Math.min(100, y)),
+            size: 2 + Math.random() * 8,
+            delay: Math.random() * 3,
+            duration: 1.5 + Math.random() * 2,
+            angle: angle * 180 / Math.PI,
+            velocity: 0.5 + Math.random() * 1.5,
+          })
+        }
+      }
+      
+      // Gouttes de chocolat qui tombent
+      for (let i = 0; i < 12; i++) {
+        elements.push({
+          key: `drop-${i}`,
+          type: 'drop',
+          x: Math.random() * 100,
+          y: -10,
+          size: 4 + Math.random() * 12,
+          delay: Math.random() * 4,
+          duration: 2 + Math.random() * 3,
+          gravity: 0.8 + Math.random() * 0.4,
+          wobble: Math.random() * 0.3,
+        })
+      }
+      
+      // Éclaboussures secondaires - petites particules
+      for (let i = 0; i < 30; i++) {
+        elements.push({
+          key: `particle-${i}`,
+          type: 'particle',
+          x: Math.random() * 100,
+          y: Math.random() * 100,
+          size: 1 + Math.random() * 4,
+          delay: Math.random() * 2,
+          duration: 1 + Math.random() * 2,
+          direction: Math.random() * 360,
+          speed: 0.3 + Math.random() * 0.7,
+        })
+      }
+      
+      // Bulles de chocolat fondu
+      for (let i = 0; i < 8; i++) {
+        elements.push({
+          key: `bubble-${i}`,
+          type: 'bubble',
+          x: Math.random() * 100,
+          y: 60 + Math.random() * 30,
+          size: 6 + Math.random() * 10,
+          delay: Math.random() * 3,
+          duration: 3 + Math.random() * 4,
+          rise: 0.2 + Math.random() * 0.3,
+          pulse: 0.8 + Math.random() * 0.4,
+        })
+      }
+      
+      // Bulles dorées - effet luxueux
+      for (let i = 0; i < 12; i++) {
+        elements.push({
+          key: `gold-bubble-${i}`,
+          type: 'gold-bubble',
+          x: Math.random() * 100,
+          y: 50 + Math.random() * 40,
+          size: 4 + Math.random() * 8,
+          delay: Math.random() * 4,
+          duration: 4 + Math.random() * 6,
+          rise: 0.15 + Math.random() * 0.25,
+          pulse: 0.9 + Math.random() * 0.2,
+          shimmer: 0.5 + Math.random() * 0.5,
+        })
+      }
+      
+      return elements
+    } catch { return [] }
+  }, [])
 
+  // Synchronisation de l'état connecté/déconnecté avec le localStorage et quelques événements globaux
   useEffect(() => {
     const refreshAuthState = () => {
       try {
@@ -31,14 +137,25 @@ export default function Header() {
     refreshAuthState()
     const onStorage = () => refreshAuthState()
     const onFocus = () => refreshAuthState()
+    const onAuthChanged = () => refreshAuthState()
     window.addEventListener('storage', onStorage)
     window.addEventListener('focus', onFocus)
+    window.addEventListener('auth-changed', onAuthChanged)
     return () => {
       window.removeEventListener('storage', onStorage)
       window.removeEventListener('focus', onFocus)
+      window.removeEventListener('auth-changed', onAuthChanged)
     }
   }, [])
 
+  // Ouvre le modal de connexion sur événement global (après inscription par ex.)
+  useEffect(() => {
+    const onOpenLogin = () => setIsLoginOpen(true)
+    window.addEventListener('open-login', onOpenLogin)
+    return () => window.removeEventListener('open-login', onOpenLogin)
+  }, [])
+
+  // Déconnexion: nettoyage localStorage et notification globale
   function handleLogout() {
     try {
       localStorage.removeItem('token')
@@ -47,9 +164,44 @@ export default function Header() {
     } catch (e) {}
     setIsLoggedIn(false)
     setIsUserMenuOpen(false)
+    try { window.dispatchEvent(new Event('auth-changed')) } catch (e) {}
+    // Rediriger vers l'accueil
+    try { window.location.href = '/' } catch (e) {}
   }
   return (
-    <header className="w-full bg-gradient-to-r from-amber-800 via-amber-400 to-amber-800 relative z-50 overflow-visible">
+    <header className="w-full bg-gradient-to-r from-amber-900 via-amber-200 to-amber-900 relative z-50 overflow-visible">
+      {/* Couche d'animation décorative (chocolat) */}
+      <div className="pointer-events-none absolute inset-0 z-10 overflow-hidden chocolate-splash">
+        {chocolateSplashes.map((element) => (
+          <span
+            key={element.key}
+            aria-hidden
+            className={`chocolate-element ${element.type}`}
+            style={{
+              left: `${element.x}%`,
+              top: `${element.y}%`,
+              width: element.size,
+              height: element.size,
+              animationDelay: `${element.delay}s`,
+              animationDuration: `${element.duration}s`,
+              '--angle': element.angle ? `${element.angle}deg` : '0deg',
+              '--velocity': element.velocity || 1,
+              '--gravity': element.gravity || 1,
+              '--wobble': element.wobble || 0,
+              '--direction': element.direction ? `${element.direction}deg` : '0deg',
+              '--speed': element.speed || 1,
+              '--rise': element.rise || 1,
+              '--pulse': element.pulse || 1,
+              '--shimmer': element.shimmer || 1,
+            }}
+          />
+        ))}
+        
+        {/* Effets visuels complémentaires */}
+        <div className="chocolate-shine" />
+        <div className="chocolate-shadows" />
+        <div className="chocolate-reflection" />
+      </div>
       <div className="relative z-20 max-w-screen-xl flex flex-col items-center justify-center mx-auto p-4 gap-4">
        
           <img
@@ -60,22 +212,11 @@ export default function Header() {
           />
         
 
-        <div className="mx-auto max-w-7xl px-4 py-3 items-center">
-          <nav className="relative z-40 bg-[#472017] h-14 flex items-center rounded-xl overflow-visible header-nav">
-            
-            <div className="relative z-10 flex md:order-2 items-center gap-3">
-              
-
-              <button data-collapse-toggle="navbar-cta" type="button" className="inline-flex items-center p-2 w-10 h-10 justify-center text-sm text-amber-100 rounded-lg md:hidden hover:bg-[#6b2d22] focus:outline-none" aria-controls="navbar-cta" aria-expanded="false">
-                <span className="sr-only">Ouvrir le menu principal</span>
-                <span className="block w-5 h-0.5 bg-amber-100 mb-1"></span>
-                <span className="block w-5 h-0.5 bg-amber-100 mb-1"></span>
-                <span className="block w-5 h-0.5 bg-amber-100"></span>
-              </button>
-            </div>
-
-            <div className="relative z-10 items-center justify-between hidden w-full md:flex md:w-auto md:order-1" id="navbar-cta">
-              <ul className="flex flex-col items-center font-medium p-4 md:p-0 mt-4 md:mt-0 border border-transparent md:border-0 rounded-lg bg-transparent md:space-x-8 rtl:space-x-reverse md:flex-row font-fredoka">
+        <div className="mx-auto max-w-5xl px-4 py-3 items-center">
+          <nav className="relative z-40 bg-[#472017] min-h-14 flex items-center rounded-xl overflow-visible header-nav">
+            {/* Barre de navigation principale */}
+            <div className="relative z-10 flex items-center justify-center w-full">
+              <ul className="flex flex-row items-center font-medium p-4 md:p-0 space-x-6 md:space-x-8 font-fredoka">
                 <li>
                   <a href="/" className="inline-flex flex-col items-center py-2 px-3 text-rose-300 hover:text-rose-200 text-[1.06rem] md:text-[1.12rem]">
                     <span>Accueil</span>
@@ -84,6 +225,7 @@ export default function Header() {
                     </svg>
                   </a>
                 </li>
+              
                 <li>
                   <a href="/presentation" className="inline-flex flex-col items-center py-2 px-3 text-amber-300 hover:text-amber-200 text-[1.06rem] md:text-[1.12rem]">
                     <span>Présentation</span>
@@ -116,6 +258,7 @@ export default function Header() {
                     </svg>
                   </a>
                 </li>
+                {/* Exemple d'ancien menu 'Ajouter' (désactivé) */}
                 {/* {isLoggedIn && role !== 'client' && (
                   <li className="relative">
                     <button
@@ -158,10 +301,10 @@ export default function Header() {
                 )} */}
                 <li>
                   <div className="md:ml-4 flex items-center gap-3">
-                    <button type="button" className="bg-[#a74934] hover:bg-[#b85742] border-none text-white rounded-lg px-3 py-2">
+                    <a href="/panier" className="bg-[#a74934] hover:bg-[#b85742] border-none text-white rounded-lg px-3 py-2">
                       <span aria-hidden className="text-2xl leading-none">🛒</span>
                       <span className="sr-only">Panier</span>
-                    </button>
+                    </a>
 
                     <div className="relative pr-3">
                       <button
@@ -201,7 +344,14 @@ export default function Header() {
                               </li>
                             </ul>
                           ) : (
-                            <button className="w-full text-left px-4 py-2 hover:bg-[#6b2d22]" onClick={handleLogout} role="menuitem">Déconnexion</button>
+                            <ul className="py-1" role="menu">
+                              <li>
+                                <a href="/profil" className="block px-4 py-2 hover:bg-[#6b2d22]" role="menuitem" onClick={() => setIsUserMenuOpen(false)}>Profil</a>
+                              </li>
+                              <li>
+                                <button className="w-full text-left px-4 py-2 hover:bg-[#6b2d22]" onClick={handleLogout} role="menuitem">Déconnexion</button>
+                              </li>
+                            </ul>
                           )}
                         </div>
                       )}
@@ -211,8 +361,8 @@ export default function Header() {
               </ul>
             </div>
           </nav>
-          {/* Barre d'accès rapide (employé/admin) ou recherche (visiteurs/clients) */}
-          {isLoggedIn && role !== 'client' ? (
+          {/* Barre d'accès rapide (Chef/Second Pâtissier) sinon zone recherche */}
+          {isLoggedIn && isChefOrSecond ? (
             <div className="w-full flex justify-center">
               <div className="relative z-30 inline-block w-auto bg-[#5a291f]/90 shadow-lg shadow-black/20 rounded-xl mt-6">
                 <div className="max-w-screen-xl px-4 py-2">
@@ -225,17 +375,59 @@ export default function Header() {
                     <span aria-hidden>➕</span>
                     <span>Ajouter une image</span>
                   </a>
-                  {role === 'employe' && (
-                    <a href="/addequipe" className="inline-flex items-center gap-2 bg-[#6b2d22] hover:bg-[#814133] text-amber-100 rounded-md px-3 py-1.5 text-sm">
-                      <span aria-hidden>👤</span>
-                      <span>Ajouter un employé</span>
-                    </a>
-                  )}
+                  {/* Dropdown Employé (accès rapide) */}
                   {role !== 'client' && (
-                    <a href="/listemploye" className="inline-flex items-center gap-2 bg-[#6b2d22] hover:bg-[#814133] text-amber-100 rounded-md px-3 py-1.5 text-sm">
-                      <span aria-hidden>✏️</span>
-                      <span>Modifier employé</span>
-                    </a>
+                    <div className="relative">
+                      <button
+                        type="button"
+                        className="inline-flex items-center gap-2 bg-[#6b2d22] hover:bg-[#814133] text-amber-100 rounded-md px-3 py-1.5 text-sm"
+                        onClick={() => { setIsEmployeeMenuOpen((v) => !v); setIsProductMenuOpen(false) }}
+                        aria-haspopup="menu"
+                        aria-expanded={isEmployeeMenuOpen ? 'true' : 'false'}
+                      >
+                        <span aria-hidden>👤</span>
+                        <span>Employé</span>
+                      </button>
+                      {isEmployeeMenuOpen && (
+                        <div className="absolute left-0 mt-2 w-56 rounded-md border border-[#6b2d22] bg-[#7a3326] text-amber-100 shadow-lg z-50">
+                          <ul className="py-1" role="menu">
+                            <li>
+                              <a href="/addequipe" className="block px-4 py-2 hover:bg-[#6b2d22]" role="menuitem" onClick={() => setIsEmployeeMenuOpen(false)}>Ajouter un employé</a>
+                            </li>
+                            <li>
+                              <a href="/employes" className="block px-4 py-2 hover:bg-[#6b2d22]" role="menuitem" onClick={() => setIsEmployeeMenuOpen(false)}>Modifier</a>
+                            </li>
+                          </ul>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                  {/* Dropdown Produit (accès rapide) */}
+                  {(role === 'admin' || isChefOrSecond) && (
+                    <div className="relative">
+                      <button
+                        type="button"
+                        className="inline-flex items-center gap-2 bg-[#6b2d22] hover:bg-[#814133] text-amber-100 rounded-md px-3 py-1.5 text-sm"
+                        onClick={() => { setIsProductMenuOpen((v) => !v); setIsEmployeeMenuOpen(false) }}
+                        aria-haspopup="menu"
+                        aria-expanded={isProductMenuOpen ? 'true' : 'false'}
+                      >
+                        <span aria-hidden>🍰</span>
+                        <span>Produit</span>
+                      </button>
+                      {isProductMenuOpen && (
+                        <div className="absolute left-0 mt-2 w-56 rounded-md border border-[#6b2d22] bg-[#7a3326] text-amber-100 shadow-lg z-50">
+                          <ul className="py-1" role="menu">
+                            <li>
+                              <a href="/addproduit" className="block px-4 py-2 hover:bg-[#6b2d22]" role="menuitem" onClick={() => setIsProductMenuOpen(false)}>Ajouter un produit</a>
+                            </li>
+                            <li>
+                              <a href="/produits" className="block px-4 py-2 hover:bg-[#6b2d22]" role="menuitem" onClick={() => setIsProductMenuOpen(false)}>Modifier</a>
+                            </li>
+                          </ul>
+                        </div>
+                      )}
+                    </div>
                   )}
                 </div>
                 </div>
@@ -245,7 +437,7 @@ export default function Header() {
             <div className="relative z-30 w-120 mx-auto bg-[#5a291f]/90 shadow-lg shadow-black/20 rounded-xl mt-6">
               <div className="max-w-screen-xl mx-auto px-4 py-1">
                 <form className="flex items-center justify-center gap-2" role="search" onSubmit={(e) => e.preventDefault()}>
-                  <input type="text" placeholder="Rechercher..." className="w-full max-w-xs md:max-w-sm h-9 text-sm rounded-md border border-transparent bg-amber-300 placeholder-amber-600/60 text-amber-900 focus:ring-2 focus:ring-amber-300 focus:border-transparent" />
+                  <input type="text" placeholder="Rechercher..." className="w-full max-w-xs md:max-w-sm h-9 text-sm rounded-md border border-transparent bg-amber-200 placeholder-amber-600/60 text-amber-900 focus:ring-2 focus:ring-amber-300 focus:border-transparent" />
                   <button type="submit" className="bg-[#a74934] hover:bg-[#b85742] border-none text-white rounded-md px-2.5 py-1.5 text-sm">
                     <span aria-hidden className="text-2xl leading-none">🔍</span>
                     <span className="sr-only">Rechercher</span>
@@ -254,7 +446,7 @@ export default function Header() {
               </div>
             </div>
           )}
-          {/* Modal Login contrôlé */}
+          {/* Modal de connexion (contrôlé) */}
           <Login showTrigger={false} controlledOpen={isLoginOpen} setControlledOpen={setIsLoginOpen} />
         </div>
       </div>

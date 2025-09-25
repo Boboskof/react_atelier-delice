@@ -14,3 +14,11 @@
 
 }
 
+
+/* Typo bistrot : calligraphique, lisible et chaleureuse */
+.typo-bistrot {
+  font-family:'Kalam', 'Caveat', 'Fredoka', system-ui, -apple-system, Segoe UI, Roboto, Arial, cursive;
+  font-weight: 400;
+  letter-spacing: 0.2px;
+}
+

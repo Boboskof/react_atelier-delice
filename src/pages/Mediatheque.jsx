@@ -51,8 +51,8 @@ export default function Mediatheque() {
   const patisseries = images.filter((i) => !i.avatar)
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#472017] to-[#2a140f] text-white">
-      <div className="max-w-screen-xl mx-auto px-4 py-8">
+    <div className="min-h-screen text-white bg-gradient-to-r from-amber-900 via-amber-200 to-amber-900">
+      <div className="max-w-screen-xl mx-auto px-4 py-10">
         <div className="mb-8 flex items-center justify-between gap-4">
           <div>
             <h1 className="font-fredoka text-3xl font-bold text-amber-100">Médiathèque</h1>
@@ -75,7 +75,7 @@ export default function Mediatheque() {
             <p className="text-amber-200/70">Ajoutez des images pour les voir ici.</p>
           </div>
         ) : (
-          <div className="space-y-10">
+          <div className="space-y-10 bg-[#814133]/30 backdrop-blur-sm rounded-2xl border border-amber-500/20 shadow-2xl shadow-black/30 p-6 md:p-10">
             <section>
               <div className="flex items-baseline justify-between mb-3">
                 <h2 className="text-2xl font-bold text-amber-100">Employés</h2>
@@ -86,7 +86,7 @@ export default function Mediatheque() {
               ) : (
                 <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
                   {employes.map((img) => (
-                    <figure key={img._id || img.id || img.image} className="bg-[#7a3326]/40 wood-texture rounded-lg p-2 border border-amber-500/20">
+                    <figure key={img._id || img.id || img.image} className="bg-[#7a3326]/40 rounded-lg p-2 border border-amber-500/20">
                       {img.image ? (
                         <img
                           src={img.image}
@@ -123,7 +123,7 @@ export default function Mediatheque() {
               ) : (
                 <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
                   {patisseries.map((img) => (
-                    <figure key={img._id || img.id || img.image} className="bg-[#7a3326]/40 wood-texture rounded-lg p-2 border border-amber-500/20">
+                    <figure key={img._id || img.id || img.image} className="bg-[#7a3326]/40 rounded-lg p-2 border border-amber-500/20">
                       {img.image ? (
                         <img
                           src={img.image}
